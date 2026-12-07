@@ -31,7 +31,7 @@ from itertools import combinations
 random_seed = random.randint(0, 4294967295)
 # print(random_seed)
 
-x_space = np.linspace(-101, 101, 4001)
+x_space = np.linspace(-101, 101, 4041)
 
 CFB_SEASON = most_recent_cfb_season()
 NFL_SEASON = most_recent_nfl_season()
@@ -39,7 +39,7 @@ NFL_SEASON = most_recent_nfl_season()
 hist_align = 'left'
 
 # options for type of mixture model and information criterion
-G_or_B = 'GMM'
+G_or_B = 'BGM'
 AIC_or_BIC = 'Complex'
 
 
@@ -90,12 +90,14 @@ class GMM_Rush_Yards:
         self.raw_percentiles = []
         self.model_zero_crossing = None
         self.raw_zero_crossing = None
+        self.model_oneyrd_crossing = None
+        self.raw_oneyrd_crossing = None
 
         self._run_player()
 
     
     def _run_player(self):
-    
+
         N_comps = max(2,min(int(math.log(self.rush_count,math.pi)**1.25),11))
         print('N_comps ', N_comps)
         p_val_check = False
@@ -324,10 +326,12 @@ class GMM_Rush_Yards:
             self.model_percentiles.append(x_space[mid_index])            
             self.mbesttext[2] += str(val*100) + "% " + str(self.model_percentiles[-1])[:5] + "\n"         
         # print('percentiles_pdf: ' + str(self.model_percentiles))     
-        self.model_zero_crossing = self.y_normed[2000-1]
+        self.model_zero_crossing = self.y_normed[2020]
+        self.model_oneyrd_crossing = self.y_normed[2040]
+
         self.mbesttext[2] += "zero Xing " + str(self.model_zero_crossing*100)[:5] + "%\n"
+        self.mbesttext[2] += "1 yard Xing " + str(self.model_oneyrd_crossing*100)[:5] + "%\n"
   
-        # TODO: make a 4001 long list of probs from the raw running data
         bins = [x for x in x_space]
         Y_hist  = np.histogram(self.Y,bins)
         Y_hist_cumsum = Y_hist[0].cumsum()      
@@ -338,9 +342,12 @@ class GMM_Rush_Yards:
             self.mbesttext[3] += str(val*100) + "% " + str(self.raw_percentiles[-1])[:5] + "\n"
          
         # print('percentiles_data: ' + str(self.raw_percentiles))
-        self.raw_zero_crossing = Y_hist_cumsum_normed[2000-1]
+        self.raw_zero_crossing = (Y_hist_cumsum_normed[2020-1]+Y_hist_cumsum_normed[2020])/2
+        self.raw_oneyrd_crossing = (Y_hist_cumsum_normed[2040-1]+Y_hist_cumsum_normed[2040])/2
+
         self.mbesttext[3] += "zero Xing " + str(self.raw_zero_crossing*100)[:5] + "%\n"
-   
+        self.mbesttext[3] += "1 yard Xing " + str(self.raw_oneyrd_crossing*100)[:5] + "%\n"
+
 
         return True
 
@@ -350,6 +357,7 @@ def plot_helpers(ax, playername_X, graph_yard_range, xticks, rushing_model):
     ax.set_xlim(graph_yard_range)
     ax.xaxis.set_major_locator(xticks)
     ax.vlines(0,0,1,linestyles = 'solid', linewidth=0.25, color='white')    # line of scrimage
+    ax.vlines(1,0,1,linestyles = 'solid', linewidth=0.25, color='yellow')    # 1 yard gain
     ax.hlines(0.01,-101,101,linestyles = 'dashed', linewidth=0.5)   # 1% line
     ax.hlines(0.05,-101,101,linestyles = 'dashed', linewidth=0.5)   # 5% line
     ax.vlines(rushing_model.rushing_mean,0,1,linestyles = 'dashed', linewidth=0.5, color = 'red')
@@ -372,16 +380,17 @@ def gmm_yrd_hist_comparision(players):
     chartcolors = ['#660000', '#ff6600', '#980000', '#993300']
     bins = [x for x in range(-101, 101)]
     
-    # TODO: change hist_height to take the highest peak
-    hist_height = 0.2
-    plot_width = 1 + len_players*3
-    fig = plt.figure(figsize=(plot_width, 8))
+    # TODO: assess how to set hist_height
+    hist_height = 0.45
+    # plot_width = 1 + len_players*3
+    # fig = plt.figure(figsize=(plot_width, 8))
+    fig = plt.figure(figsize=(3, 2))
     fig.subplots_adjust(left=0.04, right=0.96,
                         bottom=0.05, top=0.95, wspace=0.075)
 
     plt.rcParams.update({'font.size': 5})
 
-    graph_yard_range = (-26,86)
+    graph_yard_range = (-11,26)
     M = np.linspace(-100, 100, 41)
     xticks = ticker.FixedLocator(M)
     for n in range(len_players):
@@ -396,22 +405,23 @@ def gmm_yrd_hist_comparision(players):
             rushing_model = GMM_Rush_Yards(ply_yrds)
             playername += ' ' + rushing_model.GMM_or_BGM
 
-        # plot 1: data + best-fit mixture log graph
-        ax = fig.add_subplot(4, len_players, 1+n)
-        ax.hist(ply_yrds, bins, density=True, histtype='stepfilled', color='#ff6600', alpha=1.0, align=hist_align)
-        ax.plot(x_space, rushing_model.pdf, '-k')
-        ax.plot(x_space, rushing_model.pdf_individual, '--k')
-        ax.text(0.96, 0.96, rushing_model.mbesttext[0], ha='right', va='top', transform=ax.transAxes)
-        ax.set_yscale('log')
-        # TODO: properly set the lower bound for the log plot
-        # log_floor = 10**afbu.magnitude(1/len_yards_list)/10
-        log_floor = 0.0005
-        ax.set_ylim(log_floor, hist_height)
-        plot_helpers(ax, playername, graph_yard_range, xticks, rushing_model)
+        # # plot 1: data + best-fit mixture log graph
+        # ax = fig.add_subplot(4, len_players, 1+n)
+        # ax.hist(ply_yrds, bins, density=True, histtype='stepfilled', color='#ff6600', alpha=1.0, align=hist_align)
+        # ax.plot(x_space, rushing_model.pdf, '-k')
+        # ax.plot(x_space, rushing_model.pdf_individual, '--k')
+        # ax.text(0.96, 0.96, rushing_model.mbesttext[0], ha='right', va='top', transform=ax.transAxes)
+        # ax.set_yscale('log')
+        # # TODO: properly set the lower bound for the log plot
+        # # log_floor = 10**afbu.magnitude(1/len_yards_list)/10
+        # log_floor = 0.0005
+        # ax.set_ylim(log_floor, hist_height)
+        # plot_helpers(ax, playername, graph_yard_range, xticks, rushing_model)
         
         
         # plot 2: data + best-fit mixture  linear graph
-        ax = fig.add_subplot(4, len_players, 1+len_players+n)        
+        # ax = fig.add_subplot(4, len_players, 1+len_players+n)
+        ax = fig.add_subplot(1, 1, 1)
         ax.hist(ply_yrds, bins, density=True, histtype='stepfilled', color='#660000', alpha=1.0, align=hist_align)
         ax.plot(x_space, rushing_model.pdf, '-k')
         ax.plot(x_space, rushing_model.pdf_individual, '--k')
@@ -420,34 +430,34 @@ def gmm_yrd_hist_comparision(players):
         plot_helpers(ax, playername, graph_yard_range, xticks, rushing_model)
         
         
-        # plot 3: posterior probabilities imposed on yard porbability for each component
-        ax = fig.add_subplot(4, len_players, (1+2*len_players)+n)
-        for i in range(len(rushing_model.post_pdf)):
-            if i==0:
-                ax.fill_between(x_space, 0, rushing_model.post_pdf[i], color=chartcolors[i%4], alpha=1.0)
-            else:
-                ax.fill_between(x_space, rushing_model.post_pdf[i-1], rushing_model.post_pdf[i], color=chartcolors[i%4], alpha=1.0)
-        ax.text(0.96, 0.96, rushing_model.mbesttext[2], ha='right', va='top', transform=ax.transAxes)
-        ax.set_ylim(0, hist_height)
-        plot_helpers(ax, playername, graph_yard_range, xticks, rushing_model)
+        # # plot 3: posterior probabilities imposed on yard porbability for each component
+        # ax = fig.add_subplot(4, len_players, (1+2*len_players)+n)
+        # for i in range(len(rushing_model.post_pdf)):
+        #     if i==0:
+        #         ax.fill_between(x_space, 0, rushing_model.post_pdf[i], color=chartcolors[i%4], alpha=1.0)
+        #     else:
+        #         ax.fill_between(x_space, rushing_model.post_pdf[i-1], rushing_model.post_pdf[i], color=chartcolors[i%4], alpha=1.0)
+        # ax.text(0.96, 0.96, rushing_model.mbesttext[2], ha='right', va='top', transform=ax.transAxes)
+        # ax.set_ylim(0, hist_height)
+        # plot_helpers(ax, playername, graph_yard_range, xticks, rushing_model)
         
 
-        # plot 4: cummulative and posterior probabilities imposed on yard porbability for each component
-        ax = fig.add_subplot(4, len_players, (1+3*len_players)+n)
-        for i in range(len(rushing_model.p_cumsum)):
-            if i==0:
-                ax.fill_between(x_space, 0, rushing_model.p_cumsum[i], color=chartcolors[i%4], alpha=1.0)
-            else:
-                ax.fill_between(x_space, rushing_model.p_cumsum[i-1], rushing_model.p_cumsum[i], color=chartcolors[i%4], alpha=1.0)
-        ax.plot(x_space, rushing_model.y_normed, "k--", linewidth=0.5)
-        ax.plot(x_space, 1-rushing_model.y_normed, "k--", linewidth=0.5)
-        ax.ecdf(rushing_model.Y, complementary=True, linestyle=':', linewidth=0.5, color = '#ffffff')
-        ax.ecdf(rushing_model.Y, complementary=False, linestyle=':', linewidth=0.5, color = '#ffffff')
-        ax.text(0.96, 0.96, rushing_model.mbesttext[3], ha='right', va='top', transform=ax.transAxes)
+        # # plot 4: cummulative and posterior probabilities imposed on yard porbability for each component
+        # ax = fig.add_subplot(4, len_players, (1+3*len_players)+n)
+        # for i in range(len(rushing_model.p_cumsum)):
+        #     if i==0:
+        #         ax.fill_between(x_space, 0, rushing_model.p_cumsum[i], color=chartcolors[i%4], alpha=1.0)
+        #     else:
+        #         ax.fill_between(x_space, rushing_model.p_cumsum[i-1], rushing_model.p_cumsum[i], color=chartcolors[i%4], alpha=1.0)
+        # ax.plot(x_space, rushing_model.y_normed, "k--", linewidth=0.5)
+        # ax.plot(x_space, 1-rushing_model.y_normed, "k--", linewidth=0.5)
+        # ax.ecdf(rushing_model.Y, complementary=True, linestyle=':', linewidth=0.5, color = '#ffffff')
+        # ax.ecdf(rushing_model.Y, complementary=False, linestyle=':', linewidth=0.5, color = '#ffffff')
+        # ax.text(0.96, 0.96, rushing_model.mbesttext[3], ha='right', va='top', transform=ax.transAxes)
 
-        ax.set_ylim(0, 1)
-        ax.hlines(0.25,-101,101,linestyles = 'dashed', linewidth=0.5)
-        plot_helpers(ax, playername, graph_yard_range, xticks, rushing_model)
+        # ax.set_ylim(0, 1)
+        # ax.hlines(0.25,-101,101,linestyles = 'dashed', linewidth=0.5)
+        # plot_helpers(ax, playername, graph_yard_range, xticks, rushing_model)
 
     plt.show()
 
@@ -470,9 +480,13 @@ def player_runs_yrds(player_name, pbp_year, CFB_or_NFL, pbp):
             rushers = (
                 pbp.filter((pl.col('rush') == True) &  pl.col('rusher_player_name').is_not_null())
             )
+        elif (player_name == 'T.Brady' or player_name == "K.Faulk" or player_name == "J.Hurts" or player_name == "J.Allen" or player_name == 'J.Cook' or player_name == 'D.Henry' or player_name == 'L.Jackson'):
+            rushers = (
+                pbp.filter((pl.col('ydstogo') <= 1) & (pl.col('rush') == True) & (pl.col('rush') == True) & (pl.col('rusher_player_name').str.contains(player_name)) & pl.col('rusher_player_name').is_not_null())
+            )
         else:
             rushers = (
-                pbp.filter((pl.col('rush') == True) & (pl.col('rusher_player_name').str.contains(player_name)) & pl.col('rusher_player_name').is_not_null())
+                pbp.filter((pl.col('rush') == True) & (pl.col('rush') == True) & (pl.col('rusher_player_name').str.contains(player_name)) & pl.col('rusher_player_name').is_not_null())
             )
         out = rushers.select(['rusher_player_name', yg_str])
     else:

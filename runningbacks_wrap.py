@@ -7,6 +7,7 @@ Created on Tue Oct 13 18:39:05 2026
 
 import afb_utils as afbu
 import rb_comparison as rbc
+import numpy as np
 
 
 if __name__ == "__main__":
@@ -16,28 +17,28 @@ if __name__ == "__main__":
     if test_type == "rush":
         test_players = []
         pbps = {}
-
+        model = 'BGM'
+        combine_player_seasons = True
         # add a test player generated from a set of guassian distributions
         # components_1 = [[2, 2, 130], [5, 4, 100], [10, 9, 10], [33, 20, 10]]
         # Gen_player_1 = rbc.generate_running_player(components_1)
         # generated_players = (Gen_player_1, 'Generated Player 1')
         # test_players.append(generated_players)
-
-    
+        
         # Groups of players to compare
         
         # players = [('Caden Creel', 2025, 'CFB'), ('Cam Cook', 2025, 'CFB')]
-
+        
         # players = [('Darren Evans', 2008, 'CFB'), ('Tyrod Taylor', 2008, 'CFB')]
         # players = [('Darren Evans', 2008, 'CFB')]
         # players = [('Marcellous Hawkins Jr.',2026,'CFB'),
         #            ('Isaac Brown', 2025, 'CFB','GMM')]
-
+        
         # players = [('Darren Evans', 2008, 'CFB'),('Ryan Williams',2009,'CFB'),
         #            ('Darren Evans', 2010, 'CFB'),('Ryan Williams',2010,'CFB'),
         #            ('David Wilson', 2010, 'CFB'),('David Wilson', 2011, 'CFB'),
         #            ('Marcellous Hawkins Jr.',2026,'CFB'),('Jeffrey Overton Jr.',2026,'CFB')]
-
+        
         # players = [('Darren Evans', 2010, 'CFB'),('Ryan Williams',2010,'CFB'),
         #            ('David Wilson', 2010, 'CFB'),('Marcellous Hawkins Jr.',2026,'CFB'),
         #            ('Jeffrey Overton Jr.',2026,'CFB')]
@@ -48,7 +49,7 @@ if __name__ == "__main__":
         #            ('S.Barkley', 2018, 'NFL')]
         # players = [('S.Barkley', 2025, 'NFL'), ('Darren Evans', 2008, 'CFB'),
         #            ('all', 2018, 'NFL'), ('all', 2018, 'CFB')]
-
+        
         # players = [('Darren Evans', 2010, 'CFB'),('Ryan Williams',2010,'CFB'),
         #            ('David Wilson', 2010, 'CFB'),('Tyrod Taylor', 2010, 'CFB')]
         # players = [('Branden Ore', 2007, 'CFB'),
@@ -59,21 +60,20 @@ if __name__ == "__main__":
         #            ('Kaelon Black', 2025, 'CFB'),
         #            ('Khobie Martin', 2025, 'CFB'),
         # #            ('Fernando Mendoza', 2025, 'CFB')]
-        model = 'GMM'
-        players = [('Ahmad Hardy',2025,'CFB',model),('Kendrick Raphael',2025,'CFB',model),
-                   ('Caden Creel', 2025, 'CFB',model),('Roman Hemby', 2025, 'CFB',model),
-                   ('Darren Evans', 2010, 'CFB',model),('Ryan Williams',2010,'CFB',model),
-                   ('David Wilson', 2010, 'CFB',model), ('Darren Evans', 2008, 'CFB',model),
-                   ('Ryan Williams',2009,'CFB',model),('Keyjuan Brown',2025,'CFB',model),
-                   ('David Wilson', 2011, 'CFB',model),('Cam Cook', 2026, 'CFB',model),
-                   ('DeSean Bishop', 2026, 'CFB',model),('Jamal Roberts', 2026, 'CFB',model),
-                   ('Dierre Hill Jr.',2026,'CFB',model),('Marcellous Hawkins Jr.',2026,'CFB',model)]
-                
+        
+        # players = [('Ahmad Hardy',2025,'CFB',model),('Kendrick Raphael',2025,'CFB',model),
+        #            ('Caden Creel', 2025, 'CFB',model),('Roman Hemby', 2025, 'CFB',model),
+        #            ('Darren Evans', 2010, 'CFB',model),('Ryan Williams',2010,'CFB',model),
+        #            ('David Wilson', 2010, 'CFB',model), ('Darren Evans', 2008, 'CFB',model),
+        #            ('Ryan Williams',2009,'CFB',model),('Keyjuan Brown',2025,'CFB',model),
+        #            ('David Wilson', 2011, 'CFB',model),('Cam Cook', 2026, 'CFB',model),
+        #            ('DeSean Bishop', 2026, 'CFB',model),('Jamal Roberts', 2026, 'CFB',model),
+        #            ('Dierre Hill Jr.',2026,'CFB',model),('Marcellous Hawkins Jr.',2026,'CFB',model)]
+        # players = [('Bryan Ferreira',2026,'CFB',model)]
         # players = [('Ryan Williams',2010,'CFB'),('David Wilson', 2010, 'CFB'),
         #            ('Cam Cook', 2026, 'CFB'),('DeSean Bishop', 2026, 'CFB'),
         #            ('Jamal Roberts', 2026, 'CFB'),('Dierre Hill Jr.',2026,'CFB'),
         #            ('Marcellous Hawkins Jr.',2026,'CFB')]
-        
         
         # players = [('Marcellous Hawkins Jr.',2026,'CFB',model),('Marcellous Hawkins Jr.',2026,'CFB',model),
         #            ('Marcellous Hawkins Jr.',2026,'CFB',model),('Marcellous Hawkins Jr.',2026,'CFB',model),
@@ -97,20 +97,20 @@ if __name__ == "__main__":
         #            ('Cam Cook', 2026, 'CFB'),
         #            ('Torrance Burgess', 2026, 'CFB'),
         #            ('James Jones', 2026, 'CFB')]
-
+        
         # players = [('Cam Cook', 2026, 'CFB'),
         #            ('DeSean Bishop', 2026, 'CFB'),
         #            ('Jamal Roberts', 2026, 'CFB'),
         #            ('Michael Hawkins', 2026, 'CFB'),
         #            ('Cale Hellums', 2026, 'CFB')]
-
+        
         # players = [('Parker Jenkins', 2025, 'CFB'),
         #            ('Kenyon Clay', 2025, 'CFB'),
         #            ('Kewan Lacy', 2025, 'CFB','GMM'),
         #            ('Cam Cook', 2025, 'CFB','BGM'),
         #            ('Isaac Brown', 2025, 'CFB','GMM'),
         #            ('Rashod Dubinion',2025,'CFB')]
-
+        
         # players = [('Isaac Brown', 2025, 'CFB','GMM'),
         #            ('Isaac Brown', 2025, 'CFB','GMM'),
         #            ('Isaac Brown', 2025, 'CFB','GMM'),
@@ -124,6 +124,56 @@ if __name__ == "__main__":
         #            ('Isaac Brown', 2025, 'CFB','GMM')]
         # players = [ ('Ryan Williams',2010,'CFB','BGM'),
         #            ('Ryan Williams',2010,'CFB','GMM')]
+
+        # players = [('K.Faulk',1999,'NFL',model),
+        #            ('K.Faulk',2000,'NFL',model),
+        #            ('K.Faulk',2001,'NFL',model),
+        #            ('K.Faulk',2002,'NFL',model),
+        #            ('K.Faulk',2003,'NFL',model),
+        #            ('K.Faulk',2004,'NFL',model),
+        #            ('K.Faulk',2005,'NFL',model),
+        #            ('K.Faulk',2006,'NFL',model),
+        #            ('K.Faulk',2007,'NFL',model),
+        #            ('K.Faulk',2008,'NFL',model),
+        #            ('K.Faulk',2009,'NFL',model),
+        #            ('K.Faulk',2010,'NFL',model),
+        #            ('K.Faulk',2011,'NFL',model)]
+
+        players = [
+                   ('T.Brady',2000,'NFL',model),
+                   ('T.Brady',2001,'NFL',model),
+                   ('T.Brady',2002,'NFL',model),
+                   ('T.Brady',2003,'NFL',model),
+                   ('T.Brady',2004,'NFL',model),
+                   ('T.Brady',2005,'NFL',model),
+                   ('T.Brady',2006,'NFL',model),
+                   ('T.Brady',2007,'NFL',model),
+                   ('T.Brady',2008,'NFL',model),
+                   ('T.Brady',2009,'NFL',model),
+                   ('T.Brady',2010,'NFL',model),
+                   ('T.Brady',2011,'NFL',model),
+                   ('T.Brady',2012,'NFL',model),
+                   ('T.Brady',2013,'NFL',model),
+                   ('T.Brady',2014,'NFL',model),
+                   ('T.Brady',2015,'NFL',model),
+                   ('T.Brady',2016,'NFL',model),
+                   ('T.Brady',2017,'NFL',model),
+                   ('T.Brady',2018,'NFL',model),
+                   ('T.Brady',2019,'NFL',model),
+                   ('T.Brady',2020,'NFL',model),
+                   ('T.Brady',2021,'NFL',model),
+                   ('T.Brady',2022,'NFL',model)]
+
+
+        # players = [('D.Henry',2016,'NFL',model),('D.Henry',2017,'NFL',model),('D.Henry',2018,'NFL',model),
+        #            ('D.Henry',2019,'NFL',model),('D.Henry',2020,'NFL',model),('D.Henry',2021,'NFL',model),
+        #            ('D.Henry',2022,'NFL',model),('D.Henry',2023,'NFL',model),('D.Henry',2024,'NFL',model),
+        #            ('D.Henry',2025,'NFL',model),('D.Henry',2026,'NFL',model)]
+        
+        # players = [('J.Allen',2018,'NFL',model),('J.Allen',2019,'NFL',model),('J.Allen',2020,'NFL',model),('J.Allen',2021,'NFL',model),('J.Allen',2022,'NFL',model),('J.Allen',2023,'NFL',model),('J.Allen',2024,'NFL',model),('J.Allen',2025,'NFL',model),('J.Allen',2026,'NFL',model)]
+        # players = [('J.Cook',2022,'NFL',model),('J.Cook',2023,'NFL',model),('J.Cook',2024,'NFL',model),('J.Cook',2025,'NFL',model),('J.Cook',2026,'NFL',model)]
+        # players = [('L.Jackson',2018,'NFL',model),('L.Jackson',2019,'NFL',model),('L.Jackson',2020,'NFL',model),('L.Jackson',2021,'NFL',model),('L.Jackson',2022,'NFL',model),('L.Jackson',2023,'NFL',model),('L.Jackson',2024,'NFL',model),('L.Jackson',2025,'NFL',model),('L.Jackson',2026,'NFL',model)]
+        # players = [('J.Hurts',2020,'NFL',model),('J.Hurts',2021,'NFL',model),('J.Hurts',2022,'NFL',model),('J.Hurts',2023,'NFL',model),('J.Hurts',2024,'NFL',model),('J.Hurts',2025,'NFL',model),('J.Hurts',2026,'NFL',model)]
 
 
         # fetch the data for real players and append to a list
@@ -140,7 +190,20 @@ if __name__ == "__main__":
                 test_players.append((Z, player[0] + ' ' + str(player[1])+ ' ' +  player[2]+ ' ' + player[3]))
             else:
                 test_players.append((Z, player[0] + ' ' + str(player[1])+ ' ' +  player[2]))
-                
+
+        test_player = []
+        if combine_player_seasons:
+            # TODO combine the seasons, not yet checking if the names are the same
+            for n in range(len(test_players)):
+                test_player = np.append(test_player,test_players[n][0])
+            tet = []
+            for a in range(len(test_player)):
+                tet.append([test_player[a]])
+            
+            test_players_test= [(np.asarray(tet), test_players[0][1])]
+        else:
+            test_players_test = test_players
+         
         # add a test player generated from a set of guassian distributions
         # components_1 = [[2, 5, 300],[12, 5, 200]]
         # Gen_player_1 = rbc.generate_running_player(components_1)
@@ -164,7 +227,7 @@ if __name__ == "__main__":
 
     
         # create the graphs for all the selected players and data
-        rbc.gmm_yrd_hist_comparision(test_players)
+        rbc.gmm_yrd_hist_comparision(test_players_test)
 
     # elif test_type == "pass":
     
