@@ -139,31 +139,53 @@ if __name__ == "__main__":
         #            ('K.Faulk',2010,'NFL',model),
         #            ('K.Faulk',2011,'NFL',model)]
 
-        players = [
-                   ('T.Brady',2000,'NFL',model),
-                   ('T.Brady',2001,'NFL',model),
-                   ('T.Brady',2002,'NFL',model),
-                   ('T.Brady',2003,'NFL',model),
-                   ('T.Brady',2004,'NFL',model),
-                   ('T.Brady',2005,'NFL',model),
-                   ('T.Brady',2006,'NFL',model),
-                   ('T.Brady',2007,'NFL',model),
-                   ('T.Brady',2008,'NFL',model),
-                   ('T.Brady',2009,'NFL',model),
-                   ('T.Brady',2010,'NFL',model),
-                   ('T.Brady',2011,'NFL',model),
-                   ('T.Brady',2012,'NFL',model),
-                   ('T.Brady',2013,'NFL',model),
-                   ('T.Brady',2014,'NFL',model),
-                   ('T.Brady',2015,'NFL',model),
-                   ('T.Brady',2016,'NFL',model),
-                   ('T.Brady',2017,'NFL',model),
-                   ('T.Brady',2018,'NFL',model),
-                   ('T.Brady',2019,'NFL',model),
-                   ('T.Brady',2020,'NFL',model),
-                   ('T.Brady',2021,'NFL',model),
-                   ('T.Brady',2022,'NFL',model)]
+        # players = [
+        #            ('T.Brady',2000,'NFL',model),
+        #            ('T.Brady',2001,'NFL',model),
+        #            ('T.Brady',2002,'NFL',model),
+        #            ('T.Brady',2003,'NFL',model),
+        #            ('T.Brady',2004,'NFL',model),
+        #            ('T.Brady',2005,'NFL',model),
+        #            ('T.Brady',2006,'NFL',model),
+        #            ('T.Brady',2007,'NFL',model),
+        #            ('T.Brady',2008,'NFL',model),
+        #            ('T.Brady',2009,'NFL',model),
+        #            ('T.Brady',2010,'NFL',model),
+        #            ('T.Brady',2011,'NFL',model),
+        #            ('T.Brady',2012,'NFL',model),
+        #            ('T.Brady',2013,'NFL',model),
+        #            ('T.Brady',2014,'NFL',model),
+        #            ('T.Brady',2015,'NFL',model),
+        #            ('T.Brady',2016,'NFL',model),
+        #            ('T.Brady',2017,'NFL',model),
+        #            ('T.Brady',2018,'NFL',model),
+        #            ('T.Brady',2019,'NFL',model),
+        #            ('T.Brady',2020,'NFL',model),
+        #            ('T.Brady',2021,'NFL',model),
+        #            ('T.Brady',2022,'NFL',model)]
 
+        players = [
+                   ('T.Taylor',2011,'NFL',model),
+                   ('T.Taylor',2012,'NFL',model),
+                   ('T.Taylor',2013,'NFL',model),
+                   ('T.Taylor',2014,'NFL',model),
+                   ('T.Taylor',2015,'NFL',model),
+                   ('T.Taylor',2016,'NFL',model),
+                   ('T.Taylor',2017,'NFL',model),
+                   ('T.Taylor',2018,'NFL',model),
+                   ('T.Taylor',2019,'NFL',model),
+                   ('T.Taylor',2020,'NFL',model),
+                   ('T.Taylor',2021,'NFL',model),
+                   ('T.Taylor',2022,'NFL',model),
+                   ('T.Taylor',2023,'NFL',model),
+                   ('T.Taylor',2024,'NFL',model),
+                   ('T.Taylor',2025,'NFL',model),
+                   ('T.Taylor',2026,'NFL',model)]
+
+        # players = [('D.Prescott',2016,'NFL',model),('D.Prescott',2017,'NFL',model),('D.Prescott',2018,'NFL',model),
+        #            ('D.Prescott',2019,'NFL',model),('D.Prescott',2020,'NFL',model),('D.Prescott',2021,'NFL',model),
+        #            ('D.Prescott',2022,'NFL',model),('D.Prescott',2023,'NFL',model),('D.Prescott',2024,'NFL',model),
+        #            ('D.Prescott',2025,'NFL',model),('D.Prescott',2026,'NFL',model)]
 
         # players = [('D.Henry',2016,'NFL',model),('D.Henry',2017,'NFL',model),('D.Henry',2018,'NFL',model),
         #            ('D.Henry',2019,'NFL',model),('D.Henry',2020,'NFL',model),('D.Henry',2021,'NFL',model),
@@ -174,6 +196,7 @@ if __name__ == "__main__":
         # players = [('J.Cook',2022,'NFL',model),('J.Cook',2023,'NFL',model),('J.Cook',2024,'NFL',model),('J.Cook',2025,'NFL',model),('J.Cook',2026,'NFL',model)]
         # players = [('L.Jackson',2018,'NFL',model),('L.Jackson',2019,'NFL',model),('L.Jackson',2020,'NFL',model),('L.Jackson',2021,'NFL',model),('L.Jackson',2022,'NFL',model),('L.Jackson',2023,'NFL',model),('L.Jackson',2024,'NFL',model),('L.Jackson',2025,'NFL',model),('L.Jackson',2026,'NFL',model)]
         # players = [('J.Hurts',2020,'NFL',model),('J.Hurts',2021,'NFL',model),('J.Hurts',2022,'NFL',model),('J.Hurts',2023,'NFL',model),('J.Hurts',2024,'NFL',model),('J.Hurts',2025,'NFL',model),('J.Hurts',2026,'NFL',model)]
+        # players = [('J.Williams',2021,'NFL',model),('J.Williams',2022,'NFL',model),('J.Williams',2023,'NFL',model),('J.Williams',2024,'NFL',model),('J.Williams',2025,'NFL',model),('J.Williams',2026,'NFL',model)]
 
 
         # fetch the data for real players and append to a list
@@ -224,6 +247,12 @@ if __name__ == "__main__":
         # Gen_player_4 = rbc.generate_running_player(components_4)
         # generated_players = (Gen_player_4, 'Generated Player 4')
         # test_players.append(generated_players)
+
+        # test_players_test = []
+        # components_1 = [[2, 2, 260], [10, 9, 220], [33, 20, 20]]
+        # Gen_player_1 = rbc.generate_running_player(components_1)
+        # generated_players = (Gen_player_1, 'Generated Player 1')
+        # test_players_test.append(generated_players)
 
     
         # create the graphs for all the selected players and data

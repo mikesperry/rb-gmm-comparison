@@ -166,6 +166,7 @@ class GMM_Rush_Yards:
             else:
                 print('Number of components: ', N_comps)
                 initial_params = ['kmeans', 'k-means++', 'random', 'random_from_data']
+                self._random_seed = random.randint(0, 4294967295)
                 dpgmm = BayesianGaussianMixture(n_components=N_comps, covariance_type="full",
                                                 random_state=self._random_seed, init_params=initial_params[1],
                                                 max_iter = 10000).fit(self._yards_list)
@@ -249,8 +250,9 @@ class GMM_Rush_Yards:
                         IC_check_val = False
                         print('N_comps ', N_comps)
                         if N_comps == 2 or  len(mix_params) == 2:
-                            print('change p_val_check to true')
-                            p_val_check = True
+                            N_comps = max(1,N_comps-1)
+                            print('N_comps ', N_comps)
+                            N_range = np.arange(1, N_comps+1)
                         N_comps = max(2,N_comps-1)
                         print('N_comps ', N_comps)
                         N_range = np.arange(2, N_comps+1)
@@ -266,9 +268,9 @@ class GMM_Rush_Yards:
                         print('eliminate an unused component')
                         # try resetting values when eliminateing unusd components
                         print('N_comps ', N_comps)
-                        N_comps = max(2,N_comps-1)
+                        N_comps = max(1,N_comps-1)
                         print('N_comps ', N_comps)
-                        N_range = np.arange(2, N_comps+1)
+                        N_range = np.arange(1, N_comps+1)
 
                         # # switch off all the rechecks
                         # p_val_check = True
@@ -278,12 +280,15 @@ class GMM_Rush_Yards:
 
                 if N_comps == 2:
                     # switch off all the rechecks
-                    p_val_check = True
-
-                N_comps = max(2,max_comp_val-1)
-                print('N_comps ', N_comps)
-
-                N_range = np.arange(2, N_comps+1)
+                    N_comps = max(1,max_comp_val-1)
+                    print('N_comps ', N_comps)
+        
+                    N_range = np.arange(1, N_comps+1)
+                else:
+                    N_comps = max(2,max_comp_val-1)
+                    print('N_comps ', N_comps)
+        
+                    N_range = np.arange(2, N_comps+1)
         
         
         # stats to calculate: count totalyards mean median mode std 
@@ -480,14 +485,19 @@ def player_runs_yrds(player_name, pbp_year, CFB_or_NFL, pbp):
             rushers = (
                 pbp.filter((pl.col('rush') == True) &  pl.col('rusher_player_name').is_not_null())
             )
-        elif (player_name == 'T.Brady' or player_name == "K.Faulk" or player_name == "J.Hurts" or player_name == "J.Allen" or player_name == 'J.Cook' or player_name == 'D.Henry' or player_name == 'L.Jackson'):
-            rushers = (
-                pbp.filter((pl.col('ydstogo') <= 1) & (pl.col('rush') == True) & (pl.col('rush') == True) & (pl.col('rusher_player_name').str.contains(player_name)) & pl.col('rusher_player_name').is_not_null())
-            )
         else:
             rushers = (
-                pbp.filter((pl.col('rush') == True) & (pl.col('rush') == True) & (pl.col('rusher_player_name').str.contains(player_name)) & pl.col('rusher_player_name').is_not_null())
+                # tyrod taylor 00-0028118
+                # tom Brady 00-0019596
+                # (pl.col('ydstogo') <= 1) & 
+                pbp.filter((pl.col('rush') == True) & (pl.col('rusher_player_id').str.contains('00-0028118')) & (pl.col('rusher_player_name').str.contains(player_name)) & pl.col('rusher_player_name').is_not_null())
             )
+        # else:
+        #     rushers = (
+        #         pbp.filter((pl.col('rush') == True) & (pl.col('rush') == True) &
+        #                    (pl.col('rusher_player_id').str.contains('00-0036997')) &
+        #                    pl.col('rusher_player_name').is_not_null())
+        #     )
         out = rushers.select(['rusher_player_name', yg_str])
     else:
         out = 'rushing columns not present in this pbp build'
@@ -499,7 +509,6 @@ def player_runs_yrds(player_name, pbp_year, CFB_or_NFL, pbp):
             X.append([z])
     X = np.array(X)
     return X
-
 
 
 if __name__ == "__main__":
